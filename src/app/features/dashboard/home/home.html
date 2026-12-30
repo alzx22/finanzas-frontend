@@ -1,0 +1,183 @@
+<div class="dashboard-layout">
+  <header class="topbar">
+    <div>
+      <h2>Panel Financiero — Hola, {{ userName() }}</h2>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn-secondary" (click)="mostrarFormCuenta.set(!mostrarFormCuenta()); mostrarFormCategoria.set(false)">
+        {{ mostrarFormCuenta() ? 'Cancelar' : '+ Nueva Cuenta' }}
+      </button>
+      <button class="btn-secondary" (click)="mostrarFormCategoria.set(!mostrarFormCategoria()); mostrarFormCuenta.set(false)">
+        {{ mostrarFormCategoria() ? 'Cancelar' : '+ Nueva Categoría' }}
+      </button>
+      <button class="btn-logout" (click)="cerrarSesion()">Cerrar sesión</button>
+    </div>
+  </header>
+
+  @if (mensajeError()) {
+    <div class="alert-error">{{ mensajeError() }}</div>
+  }
+
+  <!-- Panel Desplegable: Crear Cuenta -->
+  @if (mostrarFormCuenta()) {
+    <section class="panel quick-panel">
+      <h3>Crear Nueva Cuenta</h3>
+      <form [formGroup]="cuentaForm" (ngSubmit)="crearCuenta()" class="inline-form">
+        <input type="text" formControlName="nombre" placeholder="Nombre (ej. Nequi, Efectivo)" />
+        <select formControlName="tipo">
+          <option value="CUENTA_BANCARIA">Cuenta Bancaria</option>
+          <option value="EFECTIVO">Efectivo</option>
+          <option value="AHORROS">Ahorros</option>
+          <option value="TARJETA_CREDITO">Tarjeta de Crédito</option>
+          <option value="INVERSION">Inversión</option>
+        </select>
+        <input type="text" appCopCurrency formControlName="saldoInicial" placeholder="Saldo inicial (ej. $ 500.000)" />
+        <button type="submit" [disabled]="cuentaForm.invalid" class="btn-primary">Guardar Cuenta</button>
+      </form>
+    </section>
+  }
+
+  <!-- Panel Desplegable: Crear Categoría -->
+  @if (mostrarFormCategoria()) {
+    <section class="panel quick-panel">
+      <h3>Crear Nueva Categoría</h3>
+      <form [formGroup]="categoriaForm" (ngSubmit)="crearCategoria()" class="inline-form">
+        <input type="text" formControlName="nombre" placeholder="Nombre (ej. Salario, Transporte)" />
+        <select formControlName="tipo">
+          <option value="EGRESO">Egreso (Gasto)</option>
+          <option value="INGRESO">Ingreso</option>
+        </select>
+        <input type="text" appCopCurrency formControlName="presupuestoMensual" placeholder="Presupuesto mensual (opcional)" />
+        <input type="color" formControlName="color" title="Color de categoría" class="color-picker" />
+        <button type="submit" [disabled]="categoriaForm.invalid" class="btn-primary">Guardar Categoría</button>
+      </form>
+    </section>
+  }
+
+  <!-- Tarjetas de Resumen -->
+  @if (resumen(); as res) {
+    <section class="cards-grid">
+      <div class="card">
+        <span>Saldo Total Cuentas</span>
+        <strong>{{ res.saldoTotalCuentas | currency:'COP':'symbol-narrow':'1.0-0' }}</strong>
+      </div>
+      <div class="card income">
+        <span>Ingresos del Mes</span>
+        <strong>+{{ res.totalIngresosMes | currency:'COP':'symbol-narrow':'1.0-0' }}</strong>
+      </div>
+      <div class="card expense">
+        <span>Egresos del Mes</span>
+        <strong>-{{ res.totalEgresosMes | currency:'COP':'symbol-narrow':'1.0-0' }}</strong>
+      </div>
+      <div class="card">
+        <span>Balance del Mes</span>
+        <strong>{{ res.balanceMes | currency:'COP':'symbol-narrow':'1.0-0' }}</strong>
+      </div>
+    </section>
+
+        <!-- Gráfico y Estado de Presupuestos -->
+    @if (res.gastosPorCategoria.length > 0) {
+      <section class="analytics-grid">
+        <div class="panel">
+          <h3>Distribución de Gastos</h3>
+          <div class="chart-wrapper">
+            <canvas #gastosChart></canvas>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Estado de Presupuestos del Mes</h3>
+          <div class="budgets-list">
+            @for (cat of res.gastosPorCategoria; track cat.categoriaId) {
+              <div class="budget-item" [class.exceeded]="cat.presupuestoSuperado">
+                <div>
+                  <span class="cat-dot" [style.background]="cat.color"></span>
+                  <strong>{{ cat.categoriaNombre }}</strong>
+                  <small class="budget-detail">
+                    Gastado: {{ cat.totalGastado | currency:'COP':'symbol-narrow':'1.0-0' }}
+                    @if (cat.presupuestoMensual) {
+                      / Límite: {{ cat.presupuestoMensual | currency:'COP':'symbol-narrow':'1.0-0' }}
+                    }
+                  </small>
+                </div>
+                @if (cat.presupuestoSuperado) {
+                  <span class="badge-alert">Presupuesto superado</span>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+    }
+  }
+
+
+  <div class="main-grid">
+    <!-- Formulario de Nuevo Movimiento -->
+    <section class="panel">
+      <h3>Registrar Movimiento</h3>
+      <form [formGroup]="txForm" (ngSubmit)="registrarMovimiento()" class="tx-form">
+        <select formControlName="tipo">
+          <option value="EGRESO">Egreso (Gasto)</option>
+          <option value="INGRESO">Ingreso</option>
+        </select>
+
+        <input type="text" appCopCurrency formControlName="monto" placeholder="Monto (ej. $ 50.000)" />
+        <input type="text" formControlName="descripcion" placeholder="Descripción (ej. Pago nómina)" />
+        <input type="date" formControlName="fecha" />
+
+        <select formControlName="cuentaId">
+          <option [ngValue]="null" disabled>Selecciona una cuenta</option>
+          @for (c of cuentas(); track c.id) {
+            <option [value]="c.id">{{ c.nombre }} ({{ c.saldo | currency:'COP':'symbol-narrow':'1.0-0' }})</option>
+          }
+        </select>
+
+        <select formControlName="categoriaId">
+          <option [ngValue]="null" disabled>Selecciona una categoría ({{ tipoSeleccionado() }})</option>
+          @for (cat of categoriasFiltradas(); track cat.id) {
+            <option [value]="cat.id">{{ cat.nombre }}</option>
+          }
+        </select>
+
+        <button type="submit" [disabled]="txForm.invalid" class="btn-primary">Guardar Movimiento</button>
+      </form>
+    </section>
+
+    <!-- Tabla de Últimas Transacciones -->
+    <section class="panel">
+      <h3>Últimos Movimientos</h3>
+      @if (transacciones().length === 0) {
+        <p class="empty-msg">Aún no hay movimientos registrados.</p>
+      } @else {
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Descripción</th>
+              <th>Categoría</th>
+              <th>Cuenta</th>
+              <th>Monto</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (tx of transacciones(); track tx.id) {
+              <tr>
+                <td>{{ tx.fecha }}</td>
+                <td>{{ tx.descripcion }}</td>
+                <td>
+                  <span class="cat-dot" [style.background]="tx.categoriaColor"></span>
+                  {{ tx.categoriaNombre }}
+                </td>
+                <td>{{ tx.cuentaNombre }}</td>
+                <td [class.text-green]="tx.tipo === 'INGRESO'" [class.text-red]="tx.tipo === 'EGRESO'">
+                  {{ tx.tipo === 'INGRESO' ? '+' : '-' }}{{ tx.monto | currency:'COP':'symbol-narrow':'1.0-0' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+  </div>
+</div>
