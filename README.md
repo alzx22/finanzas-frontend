@@ -26,7 +26,7 @@ Interfaz web moderna tipo Single Page Application (SPA) para el control de cuent
 
 1. **Clonar el repositorio e instalar dependencias:**
    ```bash
-   git clone https://github.com
+   git clone https://github.com/alzx22/finanzas-frontend
    cd finanzas-frontend
    npm install
 2. Asegurar que el Backend esté activo:
