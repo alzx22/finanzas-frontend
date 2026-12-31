@@ -75,6 +75,26 @@
       </div>
     </section>
 
+      <!-- Asistente Financiero con IA -->
+  <section class="panel ai-panel">
+    <div class="ai-header">
+      <div>
+        <h3>Asistente Financiero Inteligente</h3>
+        <small class="ai-subtitle">Obtén un diagnóstico y consejos personalizados según tus movimientos del mes</small>
+      </div>
+      <button class="btn-ai" (click)="solicitarAnalisisIa()" [disabled]="cargandoIa()">
+        {{ cargandoIa() ? 'Analizando finanzas...' : '✨ Analizar mis gastos con IA' }}
+      </button>
+    </div>
+
+    @if (analisisIa()) {
+      <div class="ai-result">
+        <p>{{ analisisIa() }}</p>
+      </div>
+    }
+  </section>
+
+
         <!-- Gráfico y Estado de Presupuestos -->
     @if (res.gastosPorCategoria.length > 0) {
       <section class="analytics-grid">

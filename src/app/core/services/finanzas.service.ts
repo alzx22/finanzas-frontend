@@ -44,4 +44,9 @@ export class FinanzasService {
     }
     return this.http.get<ResumenMensual>(url);
   }
+
+    analizarConIa(): Observable<{ diagnostico: string }> {
+    return this.http.post<{ diagnostico: string }>(`${this.baseUrl}/ia/analizar`, {});
+  }
+
 }

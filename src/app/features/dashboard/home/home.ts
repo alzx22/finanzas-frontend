@@ -39,6 +39,10 @@ export class Home implements OnInit, OnDestroy {
   mensajeError = signal('');
   tipoSeleccionado = signal<'INGRESO' | 'EGRESO'>('EGRESO');
 
+      // Agrega estas señales junto a las demás en Home:
+  analisisIa = signal<string>('');
+  cargandoIa = signal<boolean>(false);
+
   categoriasFiltradas = computed(() =>
     this.categorias().filter(cat => cat.tipo === this.tipoSeleccionado())
   );
@@ -195,4 +199,22 @@ export class Home implements OnInit, OnDestroy {
     this.authService.logout();
     this.router.navigate(['/login']);
   }
+
+  // Agrega este método dentro de la clase Home:
+  solicitarAnalisisIa(): void {
+    this.cargandoIa.set(true);
+    this.mensajeError.set('');
+
+    this.finanzasService.analizarConIa().subscribe({
+      next: (res) => {
+        this.analisisIa.set(res.diagnostico);
+        this.cargandoIa.set(false);
+      },
+      error: (err) => {
+        this.cargandoIa.set(false);
+        this.mensajeError.set(err.error?.message || 'No se pudo obtener el análisis de la IA.');
+      }
+    });
+  }
+
 }
