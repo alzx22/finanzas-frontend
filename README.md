@@ -2,58 +2,35 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
 
-## Development server
+# 📊 Finanzas Personales — Frontend SPA
 
-To start a local development server, run:
+Interfaz web moderna tipo Single Page Application (SPA) para el control de cuentas, seguimiento de presupuestos por categoría, visualización gráfica de gastos y asesoría financiera con Inteligencia Artificial.
 
-```bash
-ng serve
-```
+## 🚀 Tecnologías Utilizadas
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+* **Framework:** Angular (Componentes Standalone, Signals, Control Flow nativo `@if` / `@for`, Zoneless)
+* **Lenguaje:** TypeScript
+* **Gráficos:** Chart.js (Gráfico dinámico tipo dona por categoría)
+* **Comunicación HTTP:** `HttpClient` con `HttpInterceptor` funcional para inyección automática de JWT y manejo de sesión expirada
+* **Seguridad de Rutas:** `CanActivateFn` Guard
 
-## Code scaffolding
+## ✨ Funcionalidades Principales
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+* **Autenticación Completa:** Registro e inicio de sesión con almacenamiento seguro de token JWT.
+* **Dashboard Financiero en Tiempo Real:** Tarjetas de saldo total, ingresos, egresos y balance mensual.
+* **Alertas de Presupuesto:** Identificación visual automática cuando el gasto de una categoría supera el límite mensual configurado.
+* **Máscara Monetaria COP:** Directiva personalizada (`appCopCurrency`) y Pipe (`copFormat`) para formateo en pesos colombianos (`$ 1.500.000`).
+* **Asistente Financiero con IA:** Consulta un diagnóstico personalizado y consejos de ahorro basados en los movimientos reales del mes.
 
-```bash
-ng generate component component-name
-```
+## ⚙️ Instalación y Ejecución Local
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+1. **Clonar el repositorio e instalar dependencias:**
+   ```bash
+   git clone https://github.com
+   cd finanzas-frontend
+   npm install
+2. Asegurar que el Backend esté activo:
+Verifica que finanzas-api esté corriendo en http://localhost:8080.
+3. Iniciar el servidor de desarrollo:bash
+ng serve --open
+La aplicación abrirá en http://localhost:4200.
